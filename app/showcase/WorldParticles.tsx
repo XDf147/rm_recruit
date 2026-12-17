@@ -8,7 +8,8 @@ const count = 3200;
 // 用原图的透明轮廓和明暗边缘取点，让同一批粒子能在两个图案之间移动。
 function sample(image: HTMLImageElement): Point[] {
   const canvas = document.createElement("canvas");
-  const size = 180;
+  // 宽幅无人机需要更多横向采样点，避免细桨架在缩小时消失。
+  const size = image.naturalWidth > image.naturalHeight * 2 ? 360 : 180;
   canvas.width = canvas.height = size;
   const context = canvas.getContext("2d", { willReadFrequently: true });
   if (!context) return [];
@@ -17,20 +18,31 @@ function sample(image: HTMLImageElement): Point[] {
   context.drawImage(image, (size - w) / 2, (size - h) / 2, w, h);
   const pixels = context.getImageData(0, 0, size, size).data;
   const light = (i: number) => (pixels[i] * .25 + pixels[i + 1] * .55 + pixels[i + 2] * .2) * pixels[i + 3] / 255;
-  const points: Point[] = [];
+  const contour: Point[] = [], points: Point[] = [];
   for (let y = 2; y < size - 2; y++) {
     for (let x = 2; x < size - 2; x++) {
       const i = (y * size + x) * 4;
       if (pixels[i + 3] < 65) continue;
       const value = light(i);
+      // 深色车架和轮胎在黑底上亮度差很小，沿透明边界保留轮廓。
+      const alpha = i + 3;
+      const neighbor = Math.min(pixels[alpha - 4], pixels[alpha + 4], pixels[alpha - size * 4], pixels[alpha + size * 4]);
+      if (pixels[alpha] >= 128 && neighbor < 128) {
+        contour.push({ x: x / size - .5, y: y / size - .5, light: 1 });
+        continue;
+      }
       const edge = Math.abs(value - light(i + 8)) + Math.abs(value - light(i + size * 8));
       const hash = ((x * 1973 ^ y * 9277) * 15731 >>> 0) % 256;
       if (edge + value * .2 < 15 || hash > Math.min(240, edge * 2.8 + value * .38)) continue;
       points.push({ x: x / size - .5, y: y / size - .5, light: Math.min(1, .27 + (value + edge) / 290) });
     }
   }
-  if (!points.length) return [];
-  return Array.from({ length: count }, (_, i) => points[(i * 7919) % points.length]);
+  if (!points.length && !contour.length) return [];
+  const borderCount = points.length ? Math.min(contour.length, Math.floor(count / 3)) : count;
+  return Array.from({ length: count }, (_, i) => {
+    const pool = i < borderCount ? contour : points;
+    return pool[(i * 7919) % pool.length];
+  });
 }
 
 export function WorldParticles({ src, active }: { src: string; active: boolean }) {

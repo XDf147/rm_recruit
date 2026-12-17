@@ -11,6 +11,8 @@ import { ShowcaseDeck } from "./showcase/ShowcaseDeck";
 import "./showcase/showcase.css";
 import "./showcase/motion.css";
 import "./showcase/media.css";
+import "./showcase/world.css";
+import "./showcase/honors.css";
 
 export const metadata: Metadata = {
   title: { absolute: "Polar Bear 战队｜以我之眼，探索无限｜Команда Polar Bear · Моими глазами — к бесконечности" },

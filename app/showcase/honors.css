@@ -1,0 +1,106 @@
+.honors {
+  --pad:clamp(34px,5.4vw,112px);
+  --line:1px solid #b9dbed2b;
+  position:absolute; inset:0; padding-top:clamp(76px,10vh,104px);
+  display:grid; grid-template-rows:auto minmax(0,1fr); color:#f6fafb; background:#090e12;
+}
+.honor-nav,.honor-nav > div,.honor-nav button,.honor-copy footer,.honor-list header,.honor-list li,.honor-list strong {
+  display:flex; align-items:center;
+}
+.honor-nav {
+  border-block:var(--line); padding:0 var(--pad); gap:2vw; background:#0d1419;
+}
+.honor-nav button,.honor-copy button {
+  border:0; padding:0; background:none; color:inherit; font-weight:700;
+}
+.honor-nav .honor-back { gap:8px; min-height:38px; font-size:14px; color:#d2e1e7; }
+.honor-back svg { width:19px; height:19px; transform:rotate(180deg); }
+.honor-nav h2 { font-size:clamp(18px,1.5vw,26px); line-height:1.1; margin:0; padding-left:2vw; border-left:var(--line); }
+.honor-nav h2 small { font:800 14px var(--condensed); color:var(--cyan); letter-spacing:.12em; margin-left:8px; }
+.honor-nav > div { margin-left:auto; gap:clamp(16px,3.2vw,76px); }
+.honor-nav > div button {
+  position:relative; height:clamp(54px,7.6svh,82px); gap:9px; font-size:clamp(12px,1vw,17px);
+  color:#9aabb5; transition:color .25s;
+}
+.honor-nav b { font:800 clamp(19px,1.65vw,32px)/1 var(--condensed); }
+.honor-nav > div button::after { content:""; position:absolute; inset:auto 0 -1px; height:3px; background:var(--cyan); transform:scaleX(0); transition:transform .32s; }
+.honor-nav button[aria-pressed=true]::after { transform:scaleX(1); }
+.honor-nav button:is(:hover,:focus-visible,[aria-pressed=true]),.honors a:hover { color:var(--cyan); }
+.honor-reader { overflow-y:auto; overscroll-behavior:contain; touch-action:pan-y pinch-zoom; scrollbar-width:thin; scrollbar-color:#344751 #090e12; }
+.honor-season { display:grid; grid-template-columns:55% 45%; min-height:100%; isolation:isolate; position:relative; }
+.honor-hero { display:flex; align-items:flex-end; min-height:410px; padding:var(--pad); padding-top:0; }
+.honor-hero img { object-fit:cover; }
+.honor-hero img,.honor-hero::after { z-index:-1; }
+.honor-hero img:first-child { width:67% !important; }
+.honor-hero::after {
+  content:""; position:absolute; inset:0;
+  background:linear-gradient(90deg,transparent 29%,#090e1259 43%,#090e12eb 56%,#090e12 66.9%),
+    linear-gradient(0deg,#090e12 0%,#060b10c9 20%,#05090d22 66%,#05090d44);
+}
+.honor-copy { text-shadow:0 2px 20px #0009; }
+.honor-copy p { margin:0; font:800 clamp(16px,1.45vw,24px)/1.25 var(--condensed); letter-spacing:.085em; color:var(--cyan); }
+.honor-copy p span { opacity:.65; margin:0 .25em; }
+.honor-copy h3 { margin:.24em 0; font:900 clamp(36px,4.3vw,86px)/1.18 var(--sans); letter-spacing:-.055em; }
+.honor-copy h3 em { font-style:normal; color:#ffda8c; }
+.honor-copy > div { font-size:clamp(14px,1.1vw,20px); color:#d6dfe4; line-height:1.6; }
+.honor-copy footer { gap:22px; margin-top:clamp(20px,3.8vh,56px); }
+.honor-copy button { display:inline-flex; align-items:center; gap:12px; font-size:15px; }
+.honor-copy button span {
+  display:grid; place-content:center; padding-left:2px; width:39px; aspect-ratio:1; background:var(--cyan); color:#00151b;
+  font-size:14px; border-radius:100%; transition:transform .3s;
+}
+.honor-copy button:hover span { transform:scale(1.12); }
+.honor-copy a,.honor-list a { text-decoration:none; color:#b8c9d3; font-size:clamp(13px,1vw,16px); }
+.honor-results { align-self:center; display:grid; padding:clamp(24px,4.5vh,62px) var(--pad) clamp(28px,5vh,80px) 1vw; gap:clamp(24px,4.5svh,64px); }
+.honor-list header,.honor-list li { justify-content:space-between; gap:12px; border-bottom:var(--line); }
+.honor-list header { padding-bottom:clamp(10px,1.7vh,22px); border-bottom-color:#a7cee054; }
+.honor-list h3 { display:flex; align-items:center; gap:12px; font-size:clamp(18px,1.5vw,29px); margin:0; }
+.honor-list h3::before { content:""; width:4px; height:.88em; background:var(--cyan); transform:skewX(-15deg); }
+.honor-list a { padding:5px 0; }
+.honor-list a span { color:var(--cyan); margin-left:3px; }
+.honor-list ul { list-style:none; margin:0; padding:0; }
+.honor-list li { min-height:clamp(38px,6svh,78px); font-size:clamp(14px,1.17vw,21px); color:#d5e0e6; font-weight:500; }
+.honor-list strong { color:#cee0eb; gap:9px; white-space:nowrap; }
+.honor-list svg { width:1.12em; height:1.4em; }
+.honor-list [data-grade="一等奖"] strong { color:#ffda8c; }
+.honor-list [data-grade="三等奖"] strong { color:#ebb692; }
+.honor-list [data-grade="优秀奖"] strong { color:#90cbd8; }
+@media (max-width:1050px) {
+  .honor-nav h2 small { display:none; }
+  .honors { --pad:4vw; }
+  .honor-nav > div { gap:2.3vw; }
+}
+@media (max-width:850px),(orientation:portrait) {
+  .honors { padding-top:66px; }
+}
+@media (max-width:800px),(orientation:portrait) {
+  .honors { --pad:5.5vw; }
+  .honor-nav { gap:0; justify-content:space-between; }
+  .honor-nav h2 { position:absolute; clip-path:inset(50%); }
+  .honor-nav .honor-back { font-size:12px; gap:4px; }
+  .honor-nav > div { gap:0; width:76%; justify-content:space-between; }
+  .honor-nav > div button { flex-direction:column; justify-content:center; gap:4px; font-size:11px; min-width:41px; }
+  .honor-season { display:block; }
+  .honor-hero { position:relative; isolation:isolate; min-height:clamp(260px,41svh,560px); padding:28px var(--pad); }
+  .honor-hero img:first-child { width:100% !important; }
+  .honor-hero::after { background:linear-gradient(0deg,#090e12,#090e12b8 39%,#090e1200 92%); }
+  .honor-copy h3 { font-size:clamp(30px,8.3vw,54px); }
+  .honor-copy > div { font-size:clamp(12px,3.2vw,17px); }
+  .honor-copy footer { margin-top:14px; }
+  .honor-copy button { font-size:14px; gap:9px; }
+  .honor-copy button span { width:32px; }
+  .honor-results { padding:8px var(--pad) 36px; gap:30px; }
+  .honor-list li { min-height:46px; }
+}
+@media (max-height:520px) and (orientation:landscape) {
+  .honors { padding-top:54px; }
+  .honor-nav > div button { height:42px; flex-direction:row; }
+  .honor-nav > div { width:auto; gap:3vw; }
+  .honor-hero { min-height:260px; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .honor-hero img { animation:honor-photo .7s ease both; }
+  .honor-copy,.honor-list { animation:media-caption .45s ease both; }
+  .honor-list + .honor-list { animation-delay:.08s; }
+}
+@keyframes honor-photo { from { opacity:.25; } to { opacity:1; } }

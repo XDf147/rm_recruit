@@ -1,0 +1,71 @@
+.blueprint {
+  display: block;
+  width: 100%;
+  height: 100%;
+  stroke: #daf4ff;
+  stroke-width: 2;
+}
+
+.guides {
+  stroke: #87ceff;
+  stroke-width: 1.15;
+  stroke-dasharray: 19 6 2 6;
+  opacity: .27;
+}
+
+.ghost {
+  opacity: .18;
+}
+
+.face {
+  fill: #0a1f3c;
+}
+
+.detail {
+  stroke: #82ccff;
+  stroke-width: 1.25;
+}
+
+.ink :is(path, circle, ellipse) {
+  stroke-dasharray: 1;
+  animation: draw 1.52s cubic-bezier(.35, .1, .25, 1) var(--delay, 0s) both;
+  animation-play-state: var(--story-play, running);
+}
+
+.axles { --delay: .06s; }
+.frame { --delay: .61s; }
+.turret { --delay: 1.63s; }
+.barrel { --delay: 2.05s; }
+
+.number {
+  stroke: white;
+  fill: #d8f4ff;
+  stroke-width: 1;
+}
+
+.power {
+  stroke: #ebfeff;
+  stroke-width: 7;
+  filter: drop-shadow(0 0 3px #40dfff) drop-shadow(0 0 9px #0084ff) drop-shadow(0 0 17px #044eff);
+  animation: light .46s 3.48s both;
+  animation-play-state: var(--story-play, running);
+}
+
+@keyframes draw {
+  from { stroke-dashoffset: 1; fill-opacity: 0; }
+  to { stroke-dashoffset: 0; fill-opacity: .95; }
+}
+
+@keyframes light {
+  0% { opacity: 0; }
+  32% { opacity: .82; }
+  49% { opacity: .28; }
+  100% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ink :is(path, circle, ellipse), .power {
+    animation: none;
+    stroke-dasharray: none;
+  }
+}

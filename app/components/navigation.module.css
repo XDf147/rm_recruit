@@ -145,3 +145,14 @@
 @media (prefers-reduced-motion: reduce) { .menuDialog[open] .menuLinks a,.menuDialog[open] .menuApply { animation-delay: 0s !important; } }
 
 @media (orientation:portrait) { .homeHeader,.menuDialog .dialogHead { height: var(--mast,66px); } }
+
+@media (orientation:landscape) and (min-width:851px) and (min-height:521px) {
+  .homeHeader { padding-inline: 4%; align-items: center; height: clamp(70px,10svh,104px); background: linear-gradient(#04080dc9,transparent); }
+  .homeHeader .brand, .homeHeader .nav { margin-top: 0; }
+  :is(.homeHeader, :global(.apply-shell) .innerHeader) .nav { margin-inline: auto; }
+  :is(.homeHeader, :global(.apply-shell) .innerHeader) .nav a { position: relative; justify-items: center; gap: 5px; }
+  :is(.homeHeader, :global(.apply-shell) .innerHeader) .nav b { order: 2; font-size: clamp(11px,.95vw,16px); letter-spacing: .1em; opacity: .72; }
+  :is(.homeHeader, :global(.apply-shell) .innerHeader) .nav span { font-size: clamp(13px,1vw,18px); }
+  :is(.homeHeader, :global(.apply-shell) .innerHeader) .nav a[aria-current]::after { content: ""; position: absolute; bottom: -10px; width: 20px; height: 2px; background: currentColor; }
+  :is(.homeHeader, :global(.apply-shell) .innerHeader) .tools { align-items: center; min-height: 0; padding-top: 0; width: auto; gap: .75vw; }
+}

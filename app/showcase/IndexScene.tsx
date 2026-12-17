@@ -2,61 +2,66 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
-import { Icon, type IconName } from "../components/Icon";
-import { useShowcase } from "./ShowcaseDeck";
+import { useEffect, useState } from "react";
+import { Icon } from "../components/Icon";
 import { channels } from "./content";
+import { IndexSlideshow } from "./IndexSlideshow";
+import { ArenaFilm } from "./MediaTheater";
+import { useShowcase } from "./ShowcaseDeck";
+import { TeamStory } from "./TeamStory";
 
-const shortcuts: Array<{ name: string; en: string; href: string; icon: IconName }> = [
-  { name: "加入战队", en: "APPLICATION", href: "/apply", icon: "apply" },
-  { name: "组别介绍", en: "TEAM UNITS", href: "/groups", icon: "group" },
-  { name: "战队视频", en: "BILIBILI", href: channels.bilibili, icon: "video" },
-  { name: "开源项目", en: "GITHUB", href: channels.github, icon: "github" },
-  { name: "联系我们", en: "CONTACT", href: channels.email, icon: "mail" },
-];
+const storyKey = "polar-bear:story-seen";
+let answered = false;
 
 export function IndexScene() {
-  const { current, previous } = useShowcase();
-  const visibleScene = current === "index" || previous === "index";
-  const film = useRef<HTMLVideoElement>(null);
-  const [paused, setPaused] = useState(false);
+  const { current, interactive } = useShowcase();
+  const [overlay, setOverlay] = useState<"welcome" | "story" | "arena" | null>(null);
+  const active = interactive && current === "index";
+
   useEffect(() => {
-    const video = film.current;
-    if (!video) return;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    function sync() {
-      if (!video) return;
-      if (!visibleScene || document.hidden || paused || reduced.matches) video.pause();
-      else void video.play().catch(() => {});
-    }
-    sync();
-    reduced.addEventListener("change", sync);
-    document.addEventListener("visibilitychange", sync);
-    return () => { reduced.removeEventListener("change", sync); document.removeEventListener("visibilitychange", sync); };
-  }, [paused, visibleScene]);
+    if (!active || overlay || answered) return;
+    try { if (localStorage.getItem(storyKey)) return; } catch { /* 仅在本页记住选择。 */ }
+    const frame = requestAnimationFrame(() => {
+      if (!document.querySelector("dialog[open]")) setOverlay("welcome");
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [active, overlay]);
+
+  function chooseStory(play: boolean) {
+    answered = true;
+    try { localStorage.setItem(storyKey, "1"); } catch { /* 禁用本地存储也可观看。 */ }
+    setOverlay(play ? "story" : null);
+  }
 
   return <>
-    <video ref={film} className="index-film" src="/media/robomaster-arena.mp4" poster="/images/showcase/arena.webp" loop muted playsInline preload="none" aria-hidden="true" />
+    <IndexSlideshow active={active && !overlay} />
     <div className="index-grade" />
-    <svg className="index-stencil" viewBox="0 0 600 800" preserveAspectRatio="none" aria-hidden="true">
-      <defs><mask id="pb-stencil" maskUnits="userSpaceOnUse" x="0" y="0" width="600" height="800">
-        <rect width="600" height="800" fill="white" />
-        <text x="-40" y="832" fontSize="544" textLength="680" lengthAdjust="spacingAndGlyphs" fontFamily="Arial, sans-serif" fontWeight="900" fill="black">PB</text>
-      </mask></defs>
-      <rect width="600" height="800" fill="currentColor" mask="url(#pb-stencil)" />
-    </svg>
     <div className="index-signature">
-      <div><h1>POLAR BEAR</h1><p><b>北极熊机器人战队</b><span>SHENZHEN MSU-BIT UNIVERSITY</span></p></div>
-      <small>以我之眼，探索无限 <i /> ROBOMASTER TEAM</small>
+      <div className="field-label">SMBU ROBOMASTER TEAM</div>
+      <h1>POLAR <span>BEAR</span></h1>
+      <p>深圳北理莫斯科大学<span>北极熊机器人战队</span></p>
+      <div className="index-actions">
+        <Link href="/apply">加入战队 <Icon name="arrow" /></Link>
+        <button type="button" onClick={() => chooseStory(true)}><i aria-hidden="true" /> 战队故事</button>
+        <button type="button" onClick={() => setOverlay("arena")}><Icon name="video" /> 赛场影像</button>
+      </div>
     </div>
-    <nav className="index-shortcuts" aria-label="战队快捷入口">
-      {shortcuts.map((item) => {
-        const content = <><Icon name={item.icon} /><span><b>{item.name}</b><small>{item.en}</small></span></>;
-        return item.href.startsWith("/") ? <Link key={item.en} href={item.href}>{content}</Link> :
-          <a key={item.en} href={item.href} target={item.href.startsWith("https") ? "_blank" : undefined} rel="noreferrer">{content}</a>;
-      })}
-    </nav>
-    <Link className="index-season" href="/apply"><Image src="/images/brand/polarbear.png" alt="" width={44} height={44} /><span><b>2027</b><small>战队招新 ↗</small></span></Link>
-    <button type="button" className="film-toggle" aria-label={paused ? "继续播放背景影像" : "暂停背景影像"} aria-pressed={paused} onClick={() => setPaused(!paused)}>{paused ? "▷" : "Ⅱ"}</button>
+    <div className="index-base">
+      <nav aria-label="战队快捷入口">
+        <a href={channels.bilibili} target="_blank" rel="noreferrer" aria-label="战队哔哩哔哩"><Icon name="video" /></a>
+        <a href={channels.github} target="_blank" rel="noreferrer" aria-label="开源项目"><Icon name="github" /></a>
+        <a href={channels.email} aria-label="联系我们"><Icon name="mail" /></a>
+        <Link href="/groups">组别介绍 ↗</Link>
+      </nav>
+      <a className="index-history" href="#media">
+        <span className="index-prints">{["team","duel","waiting"].map((src) =>
+          <Image key={src} src={"/images/field/" + src + ".webp"} width={90} height={60} alt="" />
+        )}</span>
+        <span><small>2023 — 2026</small>战队历程</span><Icon name="arrow" />
+      </a>
+    </div>
+    {active && overlay === "arena" && <ArenaFilm onClose={() => setOverlay(null)} />}
+    {active && (overlay === "welcome" || overlay === "story") &&
+      <TeamStory welcome={overlay === "welcome"} onChoose={chooseStory} />}
   </>;
 }

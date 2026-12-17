@@ -1,0 +1,17 @@
+.scene-world > :is(.scene-footline, .scene-rail, .scene-scroll) { display: none; }
+.world-panel {
+  position: absolute; inset: clamp(76px, 10vh, 104px) 0 0;
+  display: grid; grid-template-rows: auto minmax(0, 1fr);
+  background: #090d10;
+}
+.world-reader {
+  overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y pinch-zoom;
+  scrollbar-width: thin; scrollbar-color: #485963 #090d10;
+}
+.showcase .world-reader:focus-visible { outline-offset: -2px; }
+@media (max-width:850px), (orientation:portrait) {
+  .world-panel { top: 66px; }
+}
+@media (max-height:520px) and (orientation:landscape) {
+  .world-panel { top: 54px; }
+}

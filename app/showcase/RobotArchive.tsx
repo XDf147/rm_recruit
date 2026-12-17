@@ -65,7 +65,7 @@ export function RobotArchive() {
     <div className="robot-ghost" data-motion={phase} aria-hidden="true" style={{ backgroundImage: `url("${robot.image}")` }} />
     <div className="robot-word" aria-hidden="true">{robot.en}</div>
     <p className="robot-kicker"><small>ROBOMASTER ://</small><b>PROFILE</b></p>
-    <div className={`robot-figure ${portrait.zoom ? "zoomed" : ""}`} data-motion={phase}>
+    <div className={`robot-figure ${portrait.zoom ? "zoomed" : ""}`} data-robot={robot.id} data-motion={phase}>
       <Image key={robot.id + portrait.zoom} src={robot.image} alt={`RoboMaster ${robot.name}兵种定妆照`} fill unoptimized sizes="(orientation:portrait) 90vw, 50vw" />
     </div>
     <article id="robot-profile" className="robot-copy" data-motion={phase} aria-live="polite" aria-labelledby={"card-" + robot.id} role="tabpanel">

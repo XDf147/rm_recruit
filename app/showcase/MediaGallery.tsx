@@ -3,108 +3,105 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import type { TouchEvent } from "react";
-import { gallery, robots } from "./content";
+import { Icon } from "../components/Icon";
+import { robots } from "./content";
 import { MediaLightbox } from "./MediaLightbox";
+import { seasons } from "./seasons";
 
-const albums = [
-  { name: "战队现场", photos: gallery.map((photo) => ({ ...photo, cutout: false })) },
-  { name: "RM 2023", photos: robots.map((robot) => ({ src: robot.image, title: robot.name, cutout: true })) },
-];
-const number = (n: number) => String(n + 1).padStart(2,"0");
+const reference = robots.map((robot) => ({ src: robot.image, title: robot.name }));
+const number = (n: number) => String(n).padStart(2, "0");
 
-export function MediaGallery({ active }: { active: boolean }) {
-  const [album, setAlbum] = useState(0);
+export function MediaGallery({ active, children }: { active: boolean; children: React.ReactNode }) {
+  const [year, setYear] = useState(0);
   const [index, setIndex] = useState(0);
   const [expanded, setExpanded] = useState(false);
-  const [fullIndex, setFullIndex] = useState<number | null>(null);
-  const menu = useRef<HTMLDivElement>(null);
-  const thumbs = useRef<HTMLDivElement>(null);
   const touch = useRef<{ x: number; y: number } | null>(null);
   const swiped = useRef(false);
-  const photos = albums[album].photos;
+  const season = seasons[year];
+  const photos = season?.photos ?? reference;
   const photo = photos[index];
   const count = photos.length;
-  function chooseAlbum(n: number) { setAlbum(n); setIndex(0); setExpanded(false); }
+  const label = season ? season.year + " · " + season.stop : "兵种图鉴";
+
+  function choose(n: number) {
+    setYear(n);
+    setIndex(0);
+  }
   function move(delta: number) {
-    if (fullIndex !== null) setFullIndex((n) => ((n ?? 0) + delta + count) % count);
-    else setIndex((n) => Math.max(0,Math.min(count - 1,n + delta)));
+    setIndex((n) => (n + delta + count) % count);
   }
   useEffect(() => {
     if (!active) return;
     function key(event: KeyboardEvent) {
       if (event.altKey || event.metaKey || event.ctrlKey || event.defaultPrevented) return;
-      if (expanded && event.key === "Escape") { event.preventDefault(); setExpanded(false); return; }
       if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
-      if (fullIndex === null && document.querySelector("dialog[open]")) return;
+      if (!expanded && document.querySelector("dialog[open]")) return;
       event.preventDefault();
-      const d = event.key === "ArrowLeft" ? -1 : 1;
-      if (fullIndex !== null) setFullIndex((n) => ((n ?? 0) + d + count) % count);
-      else setIndex((n) => Math.max(0,Math.min(count - 1,n + d)));
+      const delta = event.key === "ArrowLeft" ? -1 : 1;
+      setIndex((n) => (n + delta + count) % count);
     }
-    window.addEventListener("keydown", key, true);
-    return () => window.removeEventListener("keydown", key, true);
-  }, [active, fullIndex, expanded, count]);
-  useEffect(() => {
-    if (!expanded) return;
-    function outside(e: PointerEvent) { if (!menu.current?.contains(e.target as Node)) setExpanded(false); }
-    document.addEventListener("pointerdown", outside);
-    return () => document.removeEventListener("pointerdown", outside);
-  }, [expanded]);
-  useEffect(() => {
-    const strip = thumbs.current;
-    const selected = strip?.children[index];
-    if (!active || !strip || !(selected instanceof HTMLElement) || strip.scrollWidth <= strip.clientWidth) return;
-    const left = selected.offsetLeft, right = left + selected.offsetWidth;
-    if (left < strip.scrollLeft || right > strip.scrollLeft + strip.clientWidth) {
-      strip.scrollTo({ left: left < strip.scrollLeft ? left : right - strip.clientWidth, behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "instant" : "smooth" });
-    }
-  }, [active, album, index]);
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, [active, expanded, count]);
 
   const swipe = {
-    onTouchStart(e: TouchEvent) { swiped.current = false; touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }; },
+    onTouchStart(e: TouchEvent) {
+      swiped.current = false;
+      touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+    },
     onTouchEnd(e: TouchEvent) {
       if (!touch.current) return;
       const dx = e.changedTouches[0].clientX - touch.current.x;
       const dy = e.changedTouches[0].clientY - touch.current.y;
-      if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy)) { swiped.current = true; move(dx < 0 ? 1 : -1); }
+      if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy)) {
+        swiped.current = true;
+        move(dx < 0 ? 1 : -1);
+      }
       touch.current = null;
     },
   };
-  return <>
-    <button className="gallery-full" type="button" aria-label={"放大查看" + photo.title} onClick={(e) => {
-      if (!swiped.current || !e.detail) setFullIndex(index);
-      swiped.current = false;
-    }} {...swipe}>
-      <Image key={photo.src} src={photo.src} alt={photo.title} data-cutout={photo.cutout} fill sizes="(orientation:portrait) 70vw, 100vw" />
-    </button>
-    <div className="media-timeline">
-      <small>COLLECTION</small>
-      <div className="album-select" ref={menu}>
-        <button className="album-step" type="button" aria-label="上一本图册" disabled={album === 0} onClick={() => chooseAlbum(album - 1)}>‹</button>
-        <button className="album-current" type="button" aria-label="选择图册" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>{albums[album].name}<i>‹</i></button>
-        <button className="album-step" type="button" aria-label="下一本图册" disabled={album === albums.length - 1} onClick={() => chooseAlbum(album + 1)}>›</button>
-        {expanded && <div className="album-options">{albums.map((a,n) => <button type="button" key={a.name} aria-pressed={album === n} onClick={() => chooseAlbum(n)}>{a.name}</button>)}</div>}
-      </div>
-      <div className="gallery-index">{photos.map((g,n) => <button key={g.src} type="button" aria-label={"查看" + g.title} aria-pressed={n === index}
-        onTouchStart={swipe.onTouchStart} onTouchEnd={(event) => {
-          const end = event.changedTouches[0];
-          if (touch.current && Math.hypot(end.clientX - touch.current.x, end.clientY - touch.current.y) < 8) setIndex(n);
-          touch.current = null;
-        }} onClick={() => setIndex(n)}>{number(n)}</button>)}</div>
+
+  return <div className="chronicle">
+    <header><div className="field-label">TEAM HISTORY</div><h2>战队历程</h2></header>
+    <div className="year-list" role="group" aria-label="选择年份">
+      {seasons.map((entry, n) => <button type="button" key={entry.year} aria-pressed={year === n} onClick={() => choose(n)}>
+        <strong>{entry.year}</strong><span>{entry.stop}</span><Icon name="arrow" />
+      </button>)}
     </div>
-    <div className="media-gallery-controls"><h2 aria-live="polite">{photo.title}</h2><span className="gallery-count">{number(index)} / {String(count).padStart(2,"0")}</span>
-      <div className="gallery-strip"><button type="button" aria-label="上一张照片" disabled={index === 0} onClick={() => move(-1)}>‹</button>
-        <div className="gallery-thumbs" ref={thumbs}>{photos.map((g,n) => <button type="button" key={g.src} aria-label={g.title} aria-pressed={index === n} onClick={() => setIndex(n)}>
-          <span className="gallery-thumb-picture"><Image src={g.src} alt="" fill sizes="(orientation:portrait) 32vw, 115px" /></span><span className="gallery-thumb-name">{g.title}</span>
-        </button>)}</div>
-        <button type="button" aria-label="下一张照片" disabled={index === count - 1} onClick={() => move(1)}>›</button>
-      </div>
+    <div className="year-story" key={year} aria-live="polite">
+      <small>{season ? season.date + " / RoboMaster 高校联盟赛" : "ROBOMASTER"}</small>
+      <h3>{season?.title ?? "兵种图鉴"}</h3>
+      <p>{season?.story ?? "步兵、英雄、工程和哨兵均为北极熊战队 2026 赛季实车。无人机和飞镖的图片根据战队实拍照片修复。"}</p>
     </div>
-    {active && fullIndex !== null && <MediaLightbox title={photos[fullIndex].title} onClose={() => setFullIndex(null)}>
-      <div className="full-photo" {...swipe}><Image src={photos[fullIndex].src} alt={photos[fullIndex].title} fill sizes="100vw" /></div>
+    <div className="archive-actions">
+      {children}
+      <button type="button" aria-pressed={!season} onClick={() => choose(seasons.length)}>兵种图鉴 <span>↗</span></button>
+    </div>
+    <div className="year-roll">
+      <button className="year-frame" type="button" aria-label={"放大查看" + photo.title} {...swipe} onClick={(e) => {
+        if (!swiped.current || !e.detail) setExpanded(true);
+        swiped.current = false;
+      }}>
+        <Image key={photo.src} src={photo.src} alt={photo.title} data-cutout={!season} fill sizes="(orientation:portrait) 94vw, 61vw" />
+        <Icon name="focus" />
+      </button>
+      <div className="year-caption">
+        <strong aria-live="polite">{photo.title}</strong>
+        <button type="button" aria-label="上一张照片" onClick={() => move(-1)}><Icon name="arrow" /></button>
+        <span>{number(index + 1)} / {number(count)}</span>
+        <button type="button" aria-label="下一张照片" onClick={() => move(1)}><Icon name="arrow" /></button>
+      </div>
+      <div className="year-thumbs">{photos.map((entry,n) =>
+        <button key={entry.src} type="button" aria-label={entry.title} aria-pressed={index === n} onClick={() => setIndex(n)}>
+          <Image src={entry.src} alt="" fill sizes="(orientation:portrait) 18vw, 12vw" />
+        </button>
+      )}</div>
+    </div>
+    {active && expanded && <MediaLightbox title={photo.title} onClose={() => setExpanded(false)}>
+      <div className="full-photo" {...swipe}><Image src={photo.src} alt={photo.title} fill sizes="100vw" /></div>
       <button type="button" className="lightbox-prev" aria-label="上一张大图" onClick={() => move(-1)}>‹</button>
       <button type="button" className="lightbox-next" aria-label="下一张大图" onClick={() => move(1)}>›</button>
-      <div className="full-caption"><strong>{photos[fullIndex].title}</strong><small>{albums[album].name} {number(fullIndex)} / {String(count).padStart(2,"0")}</small></div>
+      <div className="full-caption"><strong>{photo.title}</strong><small>{label} {number(index + 1)} / {number(count)}</small></div>
     </MediaLightbox>}
-  </>;
+  </div>;
 }

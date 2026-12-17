@@ -12,12 +12,8 @@ export function EntryLoader({ onFinish }: { onFinish: () => void }) {
   useEffect(() => {
     const tasks: Promise<unknown>[] = [document.fonts.load('800 16px "Barlow Condensed"')];
     if (logo.current) tasks.push(logo.current.decode());
-    const film = document.querySelector<HTMLVideoElement>(".index-film");
-    if (film?.poster) {
-      const poster = new window.Image();
-      poster.src = film.poster;
-      tasks.push(poster.decode());
-    }
+    const hero = document.querySelector<HTMLImageElement>(".index-photo img");
+    if (hero && (!location.hash || location.hash === "#index")) tasks.push(hero.decode());
     const cover = document.querySelector<HTMLImageElement>(".scene:target:not(.scene-index) img");
     if (cover) {
       cover.loading = "eager";

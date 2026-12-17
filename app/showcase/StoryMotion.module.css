@@ -1,0 +1,60 @@
+.stars {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: #f3fbff;
+}
+.stars :is(.light,.thread,.ice,.pins,.map > *) { animation-play-state: var(--story-play,running); }
+.light { animation: spark 1.6s both; }
+.thread, .map { fill: none; stroke: #afeaff; stroke-linejoin: round; }
+.thread { stroke-width: 1.5; stroke-dasharray: 1; animation: trace 2.35s .45s linear both; }
+.ice { fill: #78ccff1c; animation: reveal 2s 4.1s both; }
+.map > * { stroke-width: 1.5; stroke-dasharray: 1; animation: trace 2.8s 2.15s ease-in-out both; }
+.map path { stroke: #83ccf78f; stroke-width: 1; animation-delay: 2.65s; }
+.pins { animation: reveal 1.4s 3.35s both; }
+.stars[data-relay=true] .light { animation-name: recede; }
+.stars[data-relay=true] .light[data-stays=true] { animation-name: gleam; }
+.stars[data-relay=true] .thread { opacity: .68; animation: none; }
+@keyframes trace {
+  from { stroke-dashoffset: 1; opacity: 0; }
+  24% { opacity: .88; }
+  to { stroke-dashoffset: 0; opacity: .72; }
+}
+@keyframes spark {
+  0% { opacity: .08; transform: scale(.25); }
+  35% { opacity: 1; transform: scale(1.34); }
+  100% { opacity: .92; transform: scale(.94); }
+}
+@keyframes recede { to { opacity: .75; transform: scale(.4); } }
+@keyframes gleam { 45% { transform: scale(2); } to { transform: scale(1.2); } }
+@keyframes reveal { from { opacity: 0; } }
+
+.optics { position: absolute; inset: 0; container-type: size; }
+.field {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  translate: 0 -50%;
+  width: max(100cqw,150cqh);
+  aspect-ratio: 3 / 2;
+  transform-origin: 82% 43%;
+  animation: focus 6s cubic-bezier(.2,.45,.65,1) both;
+}
+.field svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.scan { animation: scan 1.8s .2s ease-in-out both; }
+.track { transform-origin: 1045px 327px; filter: drop-shadow(0 0 4px #005770); animation: detect 5s .85s both; }
+.lock { animation: locate 1.2s 1.55s both; }
+.optics :is(.field,.scan,.track,.lock) { animation-play-state: var(--story-play,running); }
+@keyframes focus { to { transform: scale(1.22); } }
+@keyframes scan { from { transform: translateY(-18%); opacity: 0; } 48% { opacity: .84; } to { transform: translateY(85%); opacity: 0; } }
+@keyframes detect {
+  from { transform: scale(1.42); opacity: 0; }
+  17%, 73% { transform: scale(1); opacity: .95; }
+  to { opacity: 0; }
+}
+@keyframes locate { from { opacity: 0; } 35% { opacity: 1; } 62% { opacity: .52; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .scan { display: none; }
+  .stars[data-relay=true] .light:not([data-stays=true]) { transform: scale(.4); }
+}

@@ -1,0 +1,91 @@
+.scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity .75s;
+}
+.scene[data-visible=true] { opacity: var(--album-opacity, 1); }
+/* 墙缝也要遮住星空。片尾由播放器逐帧控制淡出，避免 CSS 过渡延迟。 */
+.scene[data-pullback=true] {
+  background: #040609;
+  transition: none;
+}
+/* 景深跟着取景框走，近景的中心和夜间原照保持清晰。 */
+.scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: var(--light, 1);
+  pointer-events: none;
+  background: radial-gradient(ellipse 72% 75% at 50% 45%, transparent 42%, #09070738 72%, #070504d9);
+  backdrop-filter: blur(4px);
+  mask-image: radial-gradient(ellipse 53% 54% at 50% 45%, transparent 69%, #0006 90%, black 115%);
+}
+.wall {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  transform-origin: 0 0;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.neighbors { opacity: var(--light, 1); }
+.print, .snap, .center {
+  position: absolute;
+  width: 942px;
+  height: 582px;
+  translate: -50% -50%;
+  background: #faf8f2;
+  box-shadow: 1px 6px 16px #000b;
+}
+.photo { position: absolute; inset: 14px 14px 21px; }
+.print[data-caption=true] .photo { bottom: 56px; }
+.print img { object-fit: contain; }
+.print[data-caption=true] img, .snap img { object-fit: cover; }
+.print span {
+  position: absolute;
+  bottom: 0;
+  left: 22px;
+  color: #302e2a;
+  line-height: 56px;
+  font-family: var(--serif);
+  font-size: 27px;
+  font-weight: 600;
+  letter-spacing: .12em;
+}
+.snap { width: 462px; height: 282px; }
+.fringe .snap {
+  background-position: center;
+  background-size: cover;
+  filter: blur(12px) brightness(.75);
+}
+.snap:nth-child(3n+1) { rotate: .65deg; }
+.snap:nth-child(5n) { rotate: -.8deg; }
+.center { background: #040404; }
+.center img { object-fit: contain; }
+.snap::after, .center::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 8px solid #f5f1e8;
+  border-bottom-width: 13px;
+}
+.center::after {
+  border-width: 14px 14px 21px;
+  opacity: var(--light, 1);
+}
+@media (orientation: portrait) {
+  .scene::after {
+    backdrop-filter: blur(3px);
+    mask-image: radial-gradient(ellipse 55% 51% at 50% 45%, transparent 74%, #0006 94%, black 114%);
+  }
+}
+/* 夜景独占画面、遮罩透明时切换景深，随其余照片一起淡入。 */
+.scene[data-pullback=true]::after {
+  backdrop-filter: blur(clamp(4px, .58vw, 10px));
+  mask-image: radial-gradient(ellipse 50% 50% at 50% 45%, transparent 55%, #0002 71%, #000a 90%, black 105%);
+  background: radial-gradient(ellipse 56% 56% at 50% 45%, transparent 36%, #07060655 78%, #050404c9 120%);
+}

@@ -91,7 +91,13 @@ export function ShowcaseDeck({ children, footer }: { children: React.ReactNode; 
     let lastWheel = -Infinity;
     let sum = 0;
     let used = false;
-    let touch: { x: number; y: number } | null = null;
+    let touch: { x: number; y: number; up: boolean; down: boolean } | null = null;
+    function chapterScroll() {
+      return document.getElementById(current.current)?.querySelector<HTMLElement>("[data-chapter-scroll]");
+    }
+    function hasRoom(panel: HTMLElement, delta: number) {
+      return delta < 0 ? panel.scrollTop > 1 : panel.scrollTop + panel.clientHeight < panel.scrollHeight - 1;
+    }
     function step(delta: number) {
       const n = ids.indexOf(current.current);
       const footer = atFooter.current;
@@ -107,11 +113,20 @@ export function ShowcaseDeck({ children, footer }: { children: React.ReactNode; 
       if (!gestureTarget(event.target) || event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
       const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1);
       if (!delta) return;
-      event.preventDefault();
       const now = performance.now();
       if (now - lastWheel > 170 || Math.sign(delta) !== Math.sign(sum)) { sum = 0; used = false; }
       lastWheel = now;
       sum += delta;
+      // 档案内优先使用原生滚动。同一次滚轮手势的余量不能触发翻章。
+      const panel = chapterScroll();
+      if (panel && hasRoom(panel, delta)) {
+        used = true;
+        if (event.target instanceof Node && panel.contains(event.target)) return;
+        event.preventDefault();
+        panel.scrollTop += delta;
+        return;
+      }
+      event.preventDefault();
       if (used || Math.abs(sum) < 25 || now - lastMove < 920) return;
       used = true;
       lastMove = now;
@@ -122,20 +137,39 @@ export function ShowcaseDeck({ children, footer }: { children: React.ReactNode; 
       if (!["ArrowDown","ArrowUp","PageDown","PageUp","Home","End"].includes(event.key)) return;
       if (event.target instanceof Element && event.target.closest("[data-local-keys]") && ["Home", "End"].includes(event.key)) return;
       event.preventDefault();
+      const panel = chapterScroll();
+      const delta = event.key === "ArrowDown" || event.key === "PageDown" ? 1 : -1;
+      if (panel) {
+        if (event.key === "Home" || event.key === "End") {
+          panel.scrollTop = event.key === "Home" ? 0 : panel.scrollHeight;
+          return;
+        }
+        if (hasRoom(panel, delta)) {
+          panel.scrollTop += delta * (event.key.startsWith("Page") ? panel.clientHeight * .9 : 60);
+          return;
+        }
+      }
       if (event.repeat) return;
       if (event.key === "Home") show("#index", "push");
       else if (event.key === "End") show("#site-footer", "push");
-      else step(event.key === "ArrowDown" || event.key === "PageDown" ? 1 : -1);
+      else step(delta);
     }
     function start(event: TouchEvent) {
-      touch = gestureTarget(event.target) && event.touches.length === 1 ? { x: event.touches[0].clientX, y: event.touches[0].clientY } : null;
+      touch = null;
+      if (!gestureTarget(event.target) || event.touches.length !== 1) return;
+      const panel = chapterScroll();
+      touch = {
+        x: event.touches[0].clientX, y: event.touches[0].clientY,
+        up: !panel || !hasRoom(panel, -1), down: !panel || !hasRoom(panel, 1),
+      };
     }
     function end(event: TouchEvent) {
       if (!touch || !event.changedTouches.length) return;
       const dx = touch.x - event.changedTouches[0].clientX;
       const dy = touch.y - event.changedTouches[0].clientY;
+      const canLeave = dy > 0 ? touch.down : touch.up;
       touch = null;
-      if (Math.abs(dy) < 44 || Math.abs(dy) < Math.abs(dx) * 1.25) return;
+      if (!canLeave || Math.abs(dy) < 44 || Math.abs(dy) < Math.abs(dx) * 1.25) return;
       if (event.cancelable) event.preventDefault();
       step(Math.sign(dy));
     }

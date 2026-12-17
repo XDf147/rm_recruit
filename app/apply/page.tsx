@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Image from "next/image";
 import { ViewTransition } from "react";
 import { APPLICATION_GROUPS } from "../../lib/groups";
 import { PublicFooter, PublicHeader } from "../components/PublicHeader";
 import { ApplicationForm } from "./ApplicationForm";
+import styles from "./apply.module.css";
 
-export const metadata: Metadata = { title: "加入我们" };
+export const metadata: Metadata = { title: "加入战队" };
 
 export default async function ApplyPage({ searchParams }: { searchParams: Promise<{ group?: string }> }) {
   const requestedGroup = (await searchParams).group;
@@ -17,22 +18,21 @@ export default async function ApplyPage({ searchParams }: { searchParams: Promis
       exit={{ "nav-forward": "nav-forward", "nav-back": "nav-back", default: "none" }}
       default="none"
     >
-      <main className="site blueprint-shell apply-shell">
+      <main className={`site apply-shell ${styles.page}`}>
         <PublicHeader active="apply" />
-        <div className="blueprint-apply">
-          <aside className="blueprint-apply-copy">
-            <p className="bp-kicker"><span>加入我们</span> RM TEAM / RECRUITMENT</p>
-            <h1>加入北极熊战队</h1>
-            <p>你的经验不必完美。告诉我们你做过什么、学到了什么，以及下一步想尝试什么。</p>
-            <ol>
-              <li className="done"><i>01</i><span><b>了解组别方向</b><small>找到最想投入的战场</small></span></li>
-              <li className="active"><i>02</i><span><b>填写投递信息</b><small>最多选择两个意向组别</small></span></li>
-              <li><i>03</i><span><b>上传 PDF 简历</b><small>必交项目，最大 10 MB</small></span></li>
-          </ol>
-          <div className="apply-side-links">
-            <Link href="/groups"><b>还没想好方向？</b><span>查看组别介绍 →</span></Link>
-          </div>
-          </aside>
+        <div className={styles.layout}>
+          <header className={styles.hero}>
+            <picture>
+              <source media="(max-width: 900px)" srcSet="/images/field/cockpit.webp" />
+              <Image src="/images/field/teammates.webp" alt="" fill loading="eager" fetchPriority="high"
+                quality={88} sizes="(max-width: 900px) 100vw, max(41vw, 65vh)" />
+            </picture>
+            <div className={styles.identity}>
+              <div className={styles.kicker}>SMBU ROBOMASTER TEAM</div>
+              <div className={styles.display} aria-hidden="true">JOIN <span>US</span></div>
+              <h1>加入北极熊机器人战队</h1>
+            </div>
+          </header>
           <ApplicationForm initialGroup={initialGroup} />
         </div>
         <PublicFooter />

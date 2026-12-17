@@ -35,7 +35,7 @@ export function PublicHeader({ active }: { active?: "groups" | "apply" | "inform
       if (!tools.current?.contains(event.target as Node)) setShare(false);
     }
     function close(event: KeyboardEvent) {
-      if (event.key === "Escape") { setShare(false); shareToggle.current?.focus(); }
+      if (event.key === "Escape") { event.stopPropagation(); setShare(false); shareToggle.current?.focus(); }
     }
     document.addEventListener("pointerdown", outside);
     document.addEventListener("focusin", outside);
@@ -82,13 +82,15 @@ export function PublicHeader({ active }: { active?: "groups" | "apply" | "inform
           </div>{copyState && <span role="status">{copyState}</span>}
         </div>
       </div>
-      <button type="button" aria-label={playing ? "关闭背景原声" : "开启背景原声"} aria-pressed={playing} title={playing ? "关闭背景原声" : "开启背景原声"} onClick={toggleAudio} className={styles.sound}>
+      <button type="button" aria-label="背景音乐《极地脉冲》" aria-pressed={playing} title={playing ? "暂停《极地脉冲》" : "播放《极地脉冲》"} onClick={toggleAudio} className={styles.sound}>
         <span className={styles.equalizer} aria-hidden="true"><i /><i /><i /><i /><i /></span>
       </button>
       <button type="button" aria-label="队员登录" title="队员登录" onClick={() => setOverlay("login")}><Icon name="user" /></button>
       <button type="button" className={styles.menuButton} aria-label="打开导航菜单" aria-haspopup="dialog" aria-expanded={overlay === "menu"} onClick={() => setOverlay("menu")}><Icon name="menu" /></button>
     </div>
-    <audio ref={audio} src="/media/robomaster-arena.mp4" preload="none" loop onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}><track kind="captions" src="/media/arena.zh.vtt" srcLang="zh" label="中文" /></audio>
+    <audio ref={audio} src="/media/polar-pulse.mp3" preload="none" loop onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}>
+      <track kind="captions" src="/media/polar-pulse.zh.vtt" srcLang="zh" label="中文" />
+    </audio>
     {overlay === "menu" && <SiteDialog menu title="站点导航" label="POLAR BEAR" onClose={() => setOverlay(null)}>
       <nav className={styles.menuLinks} aria-label="移动导航">{links}</nav>
       <Link className={styles.menuApply} href="/apply"><b>RECRUITMENT</b><span>加入战队</span></Link>

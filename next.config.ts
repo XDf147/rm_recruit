@@ -5,6 +5,7 @@ const nextConfig: NextConfig = {
   outputFileTracingRoot: process.cwd(),
   poweredByHeader: false,
   devIndicators: false,
+  images: { qualities: [75, 88] },
   serverExternalPackages: ["better-sqlite3"],
 };
 
